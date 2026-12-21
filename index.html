@@ -47,6 +47,13 @@ header b{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem} .identity{dis
 .gps-gallery nav a{font-size:.94rem;color:#eef1f5;text-decoration:none;padding:.45rem .7rem;border:1px solid #58606c;border-radius:.35rem}
 .gps-gallery a[aria-current=true],.gps-gallery nav a:hover{background:#c2fc59;color:#101511}
 @media(max-width:850px){.gps-gallery{margin-top:1.5rem}}
+
+.gps-controls{display:flex;align-items:center;gap:.7rem;margin-top:.8rem;justify-content:center}
+.gps-controls button{border:1px solid #68727e;background:#181e26;color:#c2fc59;border-radius:50%;width:46px;height:46px;font:1.5rem system-ui;cursor:pointer}
+.gps-controls button:hover{color:#101511;background:#c2fc59}
+.gps-controls span{font-size:1rem;text-align:center;min-width:11rem}
+.gps-gallery figcaption{text-align:center}
+#gps-full{display:block;overflow:hidden;cursor:zoom-in}
 </style><main><header><b><svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true"><path fill="currentColor" d="M9 1h8L8 23H0zm13 0h8l-9 22h-8z"/></svg><span class="identity"><strong>Mark Gaskins</strong>Unity Game &amp; App Development</span></b><small>Greensboro, NC</small></header><section class="experience" aria-labelledby="org">
 <div><b>Professional experience</b><h2 id="org">The Hidden Genius Project</h2>
 <p>2022 Baba Lemon Award recipient</p><a href="#surge">Watch Surge Breaker gameplay</a><br><a href="#academicgps">Explore AcademicGPS</a></div>
@@ -72,18 +79,31 @@ header b{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem} .identity{dis
 <p>ScholarPrep Nation’s Navigators used the app to review high school transcripts with families, compare weighted and unweighted GPAs, and identify which courses students still needed to meet California’s A-G requirements.</p></div>
 <figure class="gps-gallery"><nav aria-label="AcademicGPS demo screens"><a href="gps-gpa.png" aria-current="true">GPA</a><a href="gps-courses.png" aria-current="false">Course history</a><a href="gps-progress.png" aria-current="false">A-G progress</a></nav>
 <a id="gps-full" href="gps-gpa.png" target="_blank" rel="noopener"><img loading="lazy" src="gps-gpa.png" alt="Weighted and unweighted GPA compared with a recommended range"></a>
+<div class="gps-controls"><button type="button" aria-label="Previous screenshot">←</button><span aria-live="polite">1 / 3 · GPA</span><button type="button" aria-label="Next screenshot">→</button></div>
 <figcaption>Demo student profile · <a id="gps-open" href="gps-gpa.png" target="_blank" rel="noopener">Open full-size screenshot</a></figcaption></figure>
 </section>
 <script>
 const choices=document.querySelectorAll('.gps-gallery nav a');
 const descriptions=["Weighted and unweighted GPA compared with a recommended range","Courses grouped by subject with grades and honors designations","Completed coursework and remaining A-G requirements by subject"];
-choices.forEach((link,i)=>link.addEventListener('click',event=>{
- if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
- event.preventDefault();
+let current=0;
+function showSlide(index,step){
+ const i=(index+choices.length)%choices.length;
+ const link=choices[i];
+ current=i;
+ document.querySelector('.gps-controls span').textContent=(i+1)+' / '+choices.length+' · '+link.textContent;
  choices.forEach(item=>item.setAttribute('aria-current',String(item===link)));
  const image=document.querySelector('#gps-full img');
  image.alt=descriptions[i];
  image.src=document.querySelector('#gps-full').href=document.querySelector('#gps-open').href=link.href;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) image.animate([{transform:'translateX('+step*25+'%)',opacity:.25},{transform:'translateX(0)',opacity:1}],{duration:240,easing:'ease-out'});
+}
+document.querySelectorAll('.gps-controls button').forEach((button,i)=>button.addEventListener('click',()=>showSlide(current+(i?1:-1),i?1:-1)));
+document.querySelector('.gps-gallery').addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const step=e.key==='ArrowRight'?1:-1;showSlide(current+step,step)}
+});
+choices.forEach((link,i)=>link.addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();showSlide(i,i>current?1:-1);
 }));
 </script>
 <section><div><b>Personal project</b><h2>Sky <em>Scraper</em></h2>
